@@ -1,0 +1,11 @@
+POSTPILOT — QUICK START
+1) Extract this folder.
+2) Import n8n/PostPilot-LinkedIn-Webhook-Workflow.json into n8n.
+3) Configure the LinkedIn OAuth2 credential in the Publish to LinkedIn node.
+4) Replace the member URN placeholder in Validate Post.
+5) Activate workflow and copy its Production webhook URL.
+6) Copy backend/.env.example to backend/.env and fill ACCESS_KEY, GEMINI_API_KEY, N8N_WEBHOOK_URL.
+7) Backend: cd backend && npm install && npm start
+8) Frontend: cd frontend && npm install && npm run dev
+9) Open http://localhost:5173 and click Create Post > Pick a topic & Post now.
+See README.md for detailed configuration and LinkedIn app requirements.

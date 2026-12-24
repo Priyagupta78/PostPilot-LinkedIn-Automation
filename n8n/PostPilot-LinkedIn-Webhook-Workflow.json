@@ -1,0 +1,144 @@
+{
+  "name": "PostPilot - Webhook to LinkedIn",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "postpilot-publish",
+        "responseMode": "usingRespondToWebhook",
+        "options": {}
+      },
+      "id": "1f6c8f8e-3e2f-4e0c-aef4-01d4c0a1a001",
+      "name": "PostPilot Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -600,
+        100
+      ],
+      "webhookId": "postpilot-publish"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.body ?? $input.first().json;\nconst topic = String(input.topic ?? '').trim();\nconst content = String(input.content ?? '').trim();\nif (!topic || !content) throw new Error('Both topic and content are required.');\nif (content.length > 3000) throw new Error('Post exceeds LinkedIn 3000-character limit.');\nreturn [{json:{topic,content,author:'urn:li:person:REPLACE_WITH_YOUR_LINKEDIN_MEMBER_ID'}}];"
+      },
+      "id": "2f6c8f8e-3e2f-4e0c-aef4-01d4c0a1a002",
+      "name": "Validate Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -360,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.linkedin.com/rest/posts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "LinkedIn-Version",
+              "value": "202601"
+            },
+            {
+              "name": "X-Restli-Protocol-Version",
+              "value": "2.0.0"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { author: $json.author, commentary: $json.content, visibility: 'PUBLIC', distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [] }, lifecycleState: 'PUBLISHED', isReshareDisabled: false } }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "3f6c8f8e-3e2f-4e0c-aef4-01d4c0a1a003",
+      "name": "Publish to LinkedIn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -100,
+        100
+      ],
+      "credentials": {
+        "oAuth2Api": {
+          "name": "Connect your LinkedIn OAuth2 credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: true, topic: $('Validate Post').item.json.topic, linkedinId: $json.headers?.['x-restli-id'] ?? $json.body?.id ?? 'published' } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "4f6c8f8e-3e2f-4e0c-aef4-01d4c0a1a004",
+      "name": "Webhook Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "PostPilot Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Post": {
+      "main": [
+        [
+          {
+            "node": "Publish to LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish to LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Webhook Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c7e0c9ef-6d70-4e7c-9c4d-7b1a0a1a0001",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
