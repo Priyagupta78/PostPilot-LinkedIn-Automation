@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from "react";
 import{LayoutDashboard,PenSquare,CalendarDays,History,Lightbulb,ChartNoAxesColumn,Settings,Send,Search,Bell,ArrowUpRight,CheckCircle2,Clock3,AlertCircle,Pause,Play,Square,Plus,RefreshCw,Menu,X,Linkedin,Sparkles,TrendingUp,CalendarClock,Copy,ExternalLink,User,LogOut,ChevronDown}from"lucide-react";
-const API="/api";
+const API = import.meta.env.VITE_API_URL || "/api";
 const nav=[["Overview",LayoutDashboard],["Create Post",PenSquare],["Auto Schedule",CalendarDays],["Post History",History],["Topic Ideas",Lightbulb],["Analytics",ChartNoAxesColumn],["Settings",Settings]];
 const initialKey=()=>localStorage.getItem("postpilot_key")||"";
 function App(){
